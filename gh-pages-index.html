@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4c1d95">
+<title>مكتبة حشايشي — تطبيق الهاتف</title>
+<style>
+/* مكتبة حشايشي — تطبيق الهاتف المرافق */
+:root {
+  --purple: #4c1d95;
+  --purple-dark: #3b1478;
+  --gold: #d4a017;
+  --bg: #0b0b0c;
+  --surface: #17181c;
+  --surface-2: #1f2026;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --border: #2a2b31;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+#app { max-width: 560px; margin: 0 auto; min-height: 100vh; }
+.screen { padding: 16px 16px 96px; }
+h1 { color: var(--gold); margin: 8px 0 0; font-size: 26px; }
+h2 { font-size: 20px; margin: 4px 0 14px; }
+.subtitle { color: var(--muted); margin: 4px 0 20px; }
+.muted { color: var(--muted); font-size: 14px; }
+.error { color: var(--danger); font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+/* الدخول */
+.login-card { text-align: center; padding-top: 48px; }
+.login-logo { width: 120px; height: 120px; border-radius: 24px; }
+.login-card form { text-align: right; margin-top: 24px; }
+.login-card label { display: block; margin: 12px 0 4px; font-size: 14px; }
+input[type="email"], input[type="password"], input[type="search"], input[type="text"] {
+  width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 16px;
+}
+.code-input { letter-spacing: 8px; text-align: center; font-size: 22px; font-weight: bold; }
+input:focus { outline: 2px solid var(--purple); border-color: var(--purple); }
+
+/* الأزرار */
+.btn-primary {
+  width: 100%; margin-top: 18px; padding: 13px; border: none; border-radius: 10px;
+  background: var(--purple); color: #fff; font-size: 17px; font-weight: bold; cursor: pointer;
+}
+.btn-primary:active { background: var(--purple-dark); }
+.btn-primary:disabled { opacity: .55; cursor: default; }
+.login-card a { color: var(--gold); }
+.btn-ghost {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer;
+}
+
+/* الترويسة */
+.app-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 0 12px; border-bottom: 1px solid var(--border);
+}
+.role-badge {
+  background: var(--purple); color: #fff; font-size: 12px;
+  padding: 2px 10px; border-radius: 999px; margin-inline-start: 8px;
+}
+.sync-note { color: var(--muted); font-size: 13px; margin: 8px 0 16px; }
+
+/* البطاقات */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+}
+.card-label { display: block; color: var(--muted); font-size: 13px; }
+.card-value { font-size: 22px; color: var(--gold); }
+.notice {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; color: var(--muted);
+}
+
+/* القوائم */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.list-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.list-item .row { display: flex; justify-content: space-between; gap: 8px; }
+.list-item .title { font-weight: bold; }
+.list-item .sub { color: var(--muted); font-size: 14px; }
+.price { color: var(--gold); font-weight: bold; white-space: nowrap; }
+.qty-low { color: var(--danger); font-weight: bold; }
+.qty-ok { color: var(--ok); }
+.tag {
+  display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); margin-inline-start: 6px;
+}
+.tag-return { background: #7f1d1d; color: #fecaca; }
+.tag-discount { background: #78350f; color: #fde68a; }
+.tag-stock { background: #1e3a5f; color: #bfdbfe; }
+.btn-small {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; margin-top: 8px;
+}
+
+/* الشريط السفلي */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 560px;
+  display: flex; background: var(--surface); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex: 1; background: none; border: none; color: var(--muted);
+  padding: 13px 4px; font-size: 15px; cursor: pointer;
+}
+.nav-btn.active { color: var(--gold); font-weight: bold; }
+.badge {
+  background: var(--danger); color: #fff; font-size: 12px; font-weight: bold;
+  border-radius: 999px; padding: 1px 7px; margin-inline-start: 4px;
+}
+
+/* تنبيه لحظي */
+.toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+  background: var(--purple); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 15px; box-shadow: 0 4px 16px rgba(0,0,0,.5); max-width: 92vw;
+  text-align: center; z-index: 10;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================================
+ * مكتبة حشايشي — تطبيق الهاتف المرافق (PWA)
+ * الإعدادات — املأ القيمتين من لوحة Supabase ثم احفظ الملف.
+ *
+ * من أين تجلبهما؟
+ *   Supabase Dashboard ← مشروعك ← Settings ← API:
+ *   - Project URL  → انسخها في SUPABASE_URL
+ *   - anon public  → انسخها في SUPABASE_ANON_KEY  (المفتاح العام فقط!)
+ *
+ * ⚠️ لا تضع هنا أبداً مفتاح service_role (المفتاح السري): فهو يتجاوز كل
+ * قواعد الأمان، ومكانه الوحيد سكريبت المزامنة على حاسوب المحل.
+ * ========================================================================== */
+window.POS_APP_CONFIG = {
+  SUPABASE_URL: 'https://gapfbxzqnojdevhktqct.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhcGZieHpxbm9qZGV2aGt0cWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTU2NzUsImV4cCI6MjExMjMzMTY3NX0.iYe9n6WeisEmCGfDnEbno1uIYdzmWLrY-nh785_ub18'
+};
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ─── شاشة تعيين كلمة المرور (بعد قبول الدعوة) ─── -->
+  <section id="screen-set-password" class="screen" hidden>
+    <div class="login-card">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjI0IiBmaWxsPSIjNGMxZDk1Ii8+PHBhdGggZD0iTTk2IDUyIEMgNzYgMzYgNDggMzYgMzYgNDYgTDM2IDE0MCBDNDggMTMwIDc2IDEzMCA5NiAxNDYgQzExNiAxMzAgMTQ0IDEzMCAxNTYgMTQwIEwxNTYgNDYgQzE0NCAzNiAxMTYgMzYgOTYgNTIgWiIgZmlsbD0iI2Y1YzU0MiIvPjxwYXRoIGQ9Ik05NiA1MiBMOTYgMTQ2IiBzdHJva2U9IiM0YzFkOTUiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik01MCA2MiBDNjQgNTQgODIgNTQgOTAgNjIgTTUwIDc4IEM2NCA3MCA4MiA3MCA5MCA3OCBNMTAyIDYyIEMxMTAgNTQgMTI4IDU0IDE0MiA2MiBNMTAyIDc4IEMxMTAgNzAgMTI4IDcwIDE0MiA3OCIgc3Ryb2tlPSIjNGMxZDk1IiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="شعار المكتبة" class="login-logo">
+      <h1>تعيين كلمة المرور</h1>
+      <p class="subtitle">هذه أول مرة تدخل فيها بالدعوة — اختر كلمة مرور لحسابك</p>
+      <form id="set-password-form" onsubmit="return false;">
+        <label for="new-password">كلمة المرور الجديدة</label>
+        <input id="new-password" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+        <label for="new-password-confirm">تأكيد كلمة المرور</label>
+        <input id="new-password-confirm" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+        <button type="submit" class="btn-primary" disabled>تعيين كلمة المرور والدخول</button>
+      </form>
+      <p id="set-password-error" class="error" hidden></p>
+      <p class="hint"><a href="#" id="link-back-login">رجوع إلى شاشة الدخول</a></p>
+    </div>
+  </section>
+
+  <!-- ─── شاشة الاستعادة برمز من البريد ─── -->
+  <section id="screen-recover" class="screen" hidden>
+    <div class="login-card">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjI0IiBmaWxsPSIjNGMxZDk1Ii8+PHBhdGggZD0iTTk2IDUyIEMgNzYgMzYgNDggMzYgMzYgNDYgTDM2IDE0MCBDNDggMTMwIDc2IDEzMCA5NiAxNDYgQzExNiAxMzAgMTQ0IDEzMCAxNTYgMTQwIEwxNTYgNDYgQzE0NCAzNiAxMTYgMzYgOTYgNTIgWiIgZmlsbD0iI2Y1YzU0MiIvPjxwYXRoIGQ9Ik05NiA1MiBMOTYgMTQ2IiBzdHJva2U9IiM0YzFkOTUiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik01MCA2MiBDNjQgNTQgODIgNTQgOTAgNjIgTTUwIDc4IEM2NCA3MCA4MiA3MCA5MCA3OCBNMTAyIDYyIEMxMTAgNTQgMTI4IDU0IDE0MiA2MiBNMTAyIDc4IEMxMTAgNzAgMTI4IDcwIDE0MiA3OCIgc3Ryb2tlPSIjNGMxZDk1IiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="شعار المكتبة" class="login-logo">
+      <h1>استعادة كلمة المرور</h1>
+      <p class="subtitle">نرسل لك رمزاً من 6 أرقام إلى بريدك — أدخله مع كلمة المرور الجديدة. يعمل مهما كان المتصفح الذي فتح البريد.</p>
+      <form id="recover-form" onsubmit="return false;">
+        <label for="recover-email">البريد الإلكتروني</label>
+        <input id="recover-email" type="email" dir="ltr" autocomplete="username" required>
+        <button type="submit" class="btn-primary" disabled>أرسل رمز الاستعادة</button>
+        <p class="hint"><a href="#" id="link-have-code">وصلني الرمز بالفعل — أدخله مباشرة</a></p>
+      </form>
+      <form id="recover-code-form" onsubmit="return false;" hidden>
+        <p class="muted" id="recover-sent-note"></p>
+        <label for="recover-code">رمز الاستعادة (6 أرقام)</label>
+        <input id="recover-code" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="code-input" required>
+        <label for="recover-new-password">كلمة المرور الجديدة</label>
+        <input id="recover-new-password" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+        <label for="recover-new-password-confirm">تأكيد كلمة المرور</label>
+        <input id="recover-new-password-confirm" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+        <button type="submit" class="btn-primary" disabled>تعيين كلمة المرور والدخول</button>
+      </form>
+      <p id="recover-error" class="error" hidden></p>
+      <p class="hint"><a href="#" id="link-back-login-2">رجوع إلى شاشة الدخول</a></p>
+    </div>
+  </section>
+
+  <!-- ─── شاشة الدخول ─── -->
+  <section id="screen-login" class="screen">
+    <div class="login-card">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjI0IiBmaWxsPSIjNGMxZDk1Ii8+PHBhdGggZD0iTTk2IDUyIEMgNzYgMzYgNDggMzYgMzYgNDYgTDM2IDE0MCBDNDggMTMwIDc2IDEzMCA5NiAxNDYgQzExNiAxMzAgMTQ0IDEzMCAxNTYgMTQwIEwxNTYgNDYgQzE0NCAzNiAxMTYgMzYgOTYgNTIgWiIgZmlsbD0iI2Y1YzU0MiIvPjxwYXRoIGQ9Ik05NiA1MiBMOTYgMTQ2IiBzdHJva2U9IiM0YzFkOTUiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik01MCA2MiBDNjQgNTQgODIgNTQgOTAgNjIgTTUwIDc4IEM2NCA3MCA4MiA3MCA5MCA3OCBNMTAyIDYyIEMxMTAgNTQgMTI4IDU0IDE0MiA2MiBNMTAyIDc4IEMxMTAgNzAgMTI4IDcwIDE0MiA3OCIgc3Ryb2tlPSIjNGMxZDk1IiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="شعار المكتبة" class="login-logo">
+      <h1>مكتبة حشايشي</h1>
+      <p class="subtitle">تطبيق الهاتف المرافق لبرنامج الكاشير</p>
+      <form id="login-form" onsubmit="return false;">
+        <label for="login-email">البريد الإلكتروني</label>
+        <input id="login-email" type="email" dir="ltr" autocomplete="username" required>
+        <label for="login-password">كلمة المرور</label>
+        <input id="login-password" type="password" dir="ltr" autocomplete="current-password" required>
+        <button type="submit" class="btn-primary" disabled>دخول</button>
+      </form>
+      <p id="login-error" class="error" hidden></p>
+      <p class="hint"><a href="#" id="link-forgot-password">نسيت كلمة المرور؟ استعادة برمز من البريد</a></p>
+      <p id="setup-error" class="error" hidden>لم تُضبط إعدادات Supabase بعد — املأ ملف config.js برابط المشروع والمفتاح العام (anon).</p>
+      <p class="hint">الحسابات ينشئها المدير من لوحة Supabase (Authentication ← Add user)، ثم يحدد الدور في جدول app_profiles.</p>
+    </div>
+  </section>
+
+  <!-- ─── التطبيق ─── -->
+  <section id="screen-app" class="screen" hidden>
+    <header class="app-header">
+      <div>
+        <strong>مكتبة حشايشي</strong>
+        <span id="user-role" class="role-badge"></span>
+      </div>
+      <button id="btn-password" class="btn-ghost">كلمة المرور</button>
+      <button id="btn-signout" class="btn-ghost">خروج</button>
+    </header>
+    <p id="sync-note" class="sync-note"></p>
+
+    <main>
+      <!-- لوحة المبيعات -->
+      <div id="tab-dashboard" class="tab">
+        <h2>مبيعات اليوم</h2>
+        <div id="dashboard-admin">
+          <div class="cards">
+            <div class="card"><span class="card-label">إجمالي المبيعات</span><strong id="d-total" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">عدد الفواتير</span><strong id="d-count" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">النقد المتوقع في الدرج</span><strong id="d-cash" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">مبيعات نقداً</span><strong id="d-cash-sales" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">مبيعات بطاقة</span><strong id="d-card-sales" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">المرتجعات اليوم</span><strong id="d-returns" class="card-value">—</strong></div>
+            <div class="card"><span class="card-label">الخصومات اليوم</span><strong id="d-discounts" class="card-value">—</strong></div>
+          </div>
+          <p id="d-updated" class="muted"></p>
+        </div>
+        <div id="dashboard-cashier" class="notice" hidden>
+          هذه الصفحة للمدير فقط — دورك كاشير، فلا تظهر لك المبيعات ولا الأرباح.
+        </div>
+      </div>
+
+      <!-- التنبيهات -->
+      <div id="tab-alerts" class="tab" hidden>
+        <h2>التنبيهات <span id="alerts-unread" class="badge" hidden>0</span></h2>
+        <div id="alerts-list" class="list"></div>
+        <p id="alerts-empty" class="muted" hidden>لا توجد تنبيهات.</p>
+      </div>
+
+      <!-- البحث عن منتج -->
+      <div id="tab-search" class="tab" hidden>
+        <h2>البحث عن منتج</h2>
+        <input id="search-input" type="search" placeholder="ابحث بالاسم أو الباركود…" autocomplete="off">
+        <div id="search-results" class="list"></div>
+        <p id="search-empty" class="muted" hidden>لا توجد نتائج مطابقة.</p>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button data-tab="dashboard" class="nav-btn active">📊 المبيعات</button>
+      <button data-tab="alerts" class="nav-btn">🔔 التنبيهات <span id="nav-unread" class="badge" hidden>0</span></button>
+      <button data-tab="search" class="nav-btn">🔍 بحث</button>
+    </nav>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script>
+'use strict';
+/* ============================================================================
+ * مكتبة حشايشي — تطبيق الهاتف المرافق (PWA)
+ * المنطق: دخول عبر Supabase Auth، دور مدير/كاشير، لوحة مبيعات (مدير فقط)،
+ * تنبيهات لحظية، بحث عن منتج.
+ *
+ * قاعدة أمنية: التطبيق لا يقرأ التكلفة أبداً — عمود cost_price غير موجود
+ * في جدول products أصلاً (منقول إلى product_costs للمدير فقط)، وقواعد RLS
+ * تمنع الكاشير من جداول daily_sales و product_costs على مستوى قاعدة
+ * البيانات، لا في الواجهة فقط.
+ * ========================================================================== */
+
+const cfg = window.POS_APP_CONFIG || {};
+const SUPABASE_URL = cfg.SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = cfg.SUPABASE_ANON_KEY || '';
+const CONFIGURED = SUPABASE_URL.startsWith('https://')
+  && !SUPABASE_URL.includes('YOUR-PROJECT')
+  && SUPABASE_ANON_KEY
+  && !SUPABASE_ANON_KEY.includes('PASTE-YOUR-ANON-KEY');
+
+let supabase = null;
+let currentUser = null;
+let currentRole = 'cashier'; // الافتراضي الأضيق حتى يثبت العكس
+let realtimeChannel = null;
+/* رابط الدعوة أو استعادة كلمة المرور يصل بهاش فيه type=invite أو
+   type=recovery — عندها يجب تعيين كلمة مرور أولاً، لأن الحساب المدعو
+   أو المستعاد لا يملك كلمة مرور بعد. نلتقطه قبل أن يستهلكه العميل. */
+const IS_INVITE = window.location.hash.includes('type=invite')
+  || window.location.hash.includes('type=recovery');
+/* روابط البريد من Supabase قد تصل بصيغة PKCE (?code=…) بدل الهاش —
+   عندها لا يوجد type في الهاش، لكن وصول code إلى هذا التطبيق لا يكون
+   إلا من رابط بريد (دعوة/استعادة)، فيجب تعيين كلمة مرور أولاً أيضاً. */
+const HAS_AUTH_CODE = new URLSearchParams(window.location.search).has('code');
+const NEEDS_PASSWORD = IS_INVITE || HAS_AUTH_CODE;
+
+/* بعد الدخول من رابط بريد، امسح code/الهاش من العنوان حتى لا يعيد
+   التطبيق فتح شاشة تعيين كلمة المرور عند كل تحديث للصفحة. */
+function cleanAuthUrl() {
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+}
+
+/* ─── أدوات صغيرة ─────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+
+/* مهلة لأي طلب شبكة: إن علّق الاتصال لا يبقى الزر صامتاً إلى الأبد،
+   بل يظهر خطأ واضح بعد المهلة بدل أن تبقى الشاشة جامدة بلا رد. */
+function withTimeout(promise, ms, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+const NET_TIMEOUT_MESSAGE = 'انتهت مهلة الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً.';
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function fmtMoney(value) {
+  const n = Number(value);
+  return (Number.isFinite(n) ? n : 0).toFixed(2) + ' دج';
+}
+
+function fmtNum(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? String(n) : '0';
+}
+
+/* تاريخ اليوم بتوقيت الجزائر (كما يكتبه سكريبت المزامنة على حاسوب المحل). */
+function todayAlgiers() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+}
+
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { toast.hidden = true; }, 4000);
+}
+
+function showScreen(name) {
+  $('screen-login').hidden = name !== 'login';
+  $('screen-app').hidden = name !== 'app';
+  $('screen-set-password').hidden = name !== 'set-password';
+  $('screen-recover').hidden = name !== 'recover';
+}
+
+function showSetPassword() {
+  $('set-password-error').hidden = true;
+  showScreen('set-password');
+}
+
+async function setPasswordAndEnter() {
+  const errEl = $('set-password-error');
+  errEl.hidden = true;
+  const p1 = $('new-password').value;
+  const p2 = $('new-password-confirm').value;
+  if (p1.length < 6) { errEl.textContent = 'كلمة المرور قصيرة — 6 أحرف على الأقل.'; errEl.hidden = false; return; }
+  if (p1 !== p2) { errEl.textContent = 'كلمتا المرور غير متطابقتين.'; errEl.hidden = false; return; }
+  try {
+    const { error } = await withTimeout(supabase.auth.updateUser({ password: p1 }), 20000, NET_TIMEOUT_MESSAGE);
+    if (error) throw error;
+    const { data } = await withTimeout(supabase.auth.getUser(), 15000, NET_TIMEOUT_MESSAGE);
+    if (data && data.user) {
+      currentUser = data.user;
+      cleanAuthUrl();
+      await enterApp(data.user);
+    } else {
+      cleanAuthUrl();
+      showScreen('login');
+      showToast('تم تعيين كلمة المرور — سجّل دخولك الآن.');
+    }
+  } catch (err) {
+    errEl.textContent = 'تعذّر تعيين كلمة المرور: ' + (err.message || 'حاول مجدداً.');
+    errEl.hidden = false;
+  }
+}
+
+/* ─── الاستعادة برمز من البريد (لا تعتمد على المتصفح) ───────────────
+ * الفكرة: بدل أن يعتمد الدخول على رابط في البريد (يفتحه Gmail في
+ * متصفحه المصغّر فتضيع الجلسة هناك)، يرسل Supabase رمزاً من 6 أرقام
+ * يقرأه المستخدم من البريد ويكتبه في التطبيق — فيعمل مهما كان
+ * المتصفح الذي فتح البريد. القالب في Supabase يعرض {{ .Token }}.
+ * التدفق: resetPasswordForEmail ← verifyOtp(type:'recovery') ←
+ * updateUser({password}) ← enterApp. الرمز يصلح لساعة، والبريد
+ * محدود برئالتين في الساعة مثل كل رسائل الاستعادة. */
+let recoveryEmail = '';
+
+function friendlyAuthError(err, fallback) {
+  const msg = String((err && err.message) || '');
+  if (/rate limit/i.test(msg)) return 'بلغت حد إرسال البريد (رسالتان في الساعة) — انتظر ساعة وحاول مجدداً.';
+  if (/expired|invalid|otp|token/i.test(msg)) return 'الرمز غير صحيح أو منتهٍ — تأكد من الرمز أو اطلب رمزاً جديداً.';
+  return msg ? ('خطأ: ' + msg) : fallback;
+}
+
+async function sendRecoveryCode(email) {
+  const { error } = await withTimeout(
+    supabase.auth.resetPasswordForEmail(email),
+    20000,
+    NET_TIMEOUT_MESSAGE
+  );
+  if (error) throw error;
+}
+
+async function verifyCodeAndSetPassword() {
+  const errEl = $('recover-error');
+  errEl.hidden = true;
+  const code = $('recover-code').value.replace(/\D/g, '');
+  const p1 = $('recover-new-password').value;
+  const p2 = $('recover-new-password-confirm').value;
+  if (!recoveryEmail) { errEl.textContent = 'أدخل بريدك في الخطوة الأولى أولاً.'; errEl.hidden = false; return; }
+  if (code.length !== 6) { errEl.textContent = 'الرمز من 6 أرقام — تأكد منه وأعد إدخاله.'; errEl.hidden = false; return; }
+  if (p1.length < 6) { errEl.textContent = 'كلمة المرور قصيرة — 6 أحرف على الأقل.'; errEl.hidden = false; return; }
+  if (p1 !== p2) { errEl.textContent = 'كلمتا المرور غير متطابقتين.'; errEl.hidden = false; return; }
+  try {
+    const { error: otpError } = await withTimeout(
+      supabase.auth.verifyOtp({ email: recoveryEmail, token: code, type: 'recovery' }),
+      20000,
+      NET_TIMEOUT_MESSAGE
+    );
+    if (otpError) throw otpError;
+    const { error: pwError } = await withTimeout(supabase.auth.updateUser({ password: p1 }), 20000, NET_TIMEOUT_MESSAGE);
+    if (pwError) throw pwError;
+    const { data } = await withTimeout(supabase.auth.getUser(), 15000, NET_TIMEOUT_MESSAGE);
+    if (data && data.user) {
+      cleanAuthUrl();
+      await enterApp(data.user);
+    } else {
+      cleanAuthUrl();
+      showScreen('login');
+      showToast('تم تعيين كلمة المرور — سجّل دخولك الآن.');
+    }
+  } catch (err) {
+    errEl.textContent = friendlyAuthError(err, 'تعذّر التحقق — حاول مجدداً.');
+    errEl.hidden = false;
+  }
+}
+
+function showTab(name) {
+  for (const tab of ['dashboard', 'alerts', 'search']) {
+    $('tab-' + tab).hidden = tab !== name;
+  }
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === name);
+  });
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'alerts') loadAlerts();
+}
+
+/* ─── الدخول والخروج ──────────────────────────────────────────────────── */
+async function signIn(email, password) {
+  const { data, error } = await withTimeout(
+    supabase.auth.signInWithPassword({ email, password }),
+    20000,
+    NET_TIMEOUT_MESSAGE
+  );
+  if (error) throw error;
+  return data.user;
+}
+
+async function loadRole(userId) {
+  const { data, error } = await supabase
+    .from('app_profiles')
+    .select('role, display_name')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) {
+    console.warn('تعذّر قراءة الدور، يُفترض كاشير:', error.message);
+    return { role: 'cashier', display_name: null };
+  }
+  if (!data) return { role: 'cashier', display_name: null };
+  return data;
+}
+
+async function enterApp(user) {
+  currentUser = user;
+  cleanAuthUrl();
+  let profile = { role: 'cashier', display_name: null };
+  try {
+    profile = await withTimeout(loadRole(user.id), 15000, NET_TIMEOUT_MESSAGE);
+  } catch (err) {
+    console.warn('تعذّر قراءة الدور، يُفترض كاشير:', err.message);
+  }
+  currentRole = profile.role === 'admin' ? 'admin' : 'cashier';
+  $('user-role').textContent = currentRole === 'admin' ? 'مدير' : 'كاشير';
+  $('dashboard-admin').hidden = currentRole !== 'admin';
+  $('dashboard-cashier').hidden = currentRole === 'admin';
+  showScreen('app');
+  showTab('dashboard');
+  subscribeRealtime();
+}
+
+async function signOut() {
+  if (realtimeChannel) { await supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
+  await supabase.auth.signOut();
+  currentUser = null;
+  currentRole = 'cashier';
+  $('login-form').reset();
+  showScreen('login');
+}
+
+/* ─── لوحة المبيعات (مدير فقط — RLS يمنع الكاشير من daily_sales) ─────── */
+async function loadDashboard() {
+  if (currentRole !== 'admin') return;
+  const today = todayAlgiers();
+  const { data, error } = await supabase
+    .from('daily_sales')
+    .select('total_sales, invoice_count, cash_expected, cash_sales, card_sales, credit_sales, total_returns, total_discounts, updated_at')
+    .eq('sale_date', today)
+    .maybeSingle();
+  if (error) {
+    $('d-updated').textContent = 'تعذّر تحميل مبيعات اليوم: ' + error.message;
+    return;
+  }
+  if (!data) {
+    $('d-updated').textContent = 'لا توجد مبيعات مسجلة اليوم بعد — تأكد أن المزامنة تعمل على حاسوب المحل.';
+    for (const id of ['d-total', 'd-count', 'd-cash', 'd-cash-sales', 'd-card-sales', 'd-returns', 'd-discounts']) {
+      $(id).textContent = '—';
+    }
+    return;
+  }
+  $('d-total').textContent = fmtMoney(data.total_sales);
+  $('d-count').textContent = fmtNum(data.invoice_count);
+  $('d-cash').textContent = fmtMoney(data.cash_expected);
+  $('d-cash-sales').textContent = fmtMoney(data.cash_sales);
+  $('d-card-sales').textContent = fmtMoney(data.card_sales);
+  $('d-returns').textContent = fmtMoney(data.total_returns);
+  $('d-discounts').textContent = fmtMoney(data.total_discounts);
+  const updated = data.updated_at ? new Date(data.updated_at) : null;
+  $('d-updated').textContent = updated
+    ? 'آخر تحديث من المزامنة: ' + updated.toLocaleString('ar-DZ')
+    : '';
+  $('sync-note').textContent = 'البيانات تصل من مزامنة حاسوب المحل (كل 5 دقائق) — إن كان الحاسوب مغلقاً تتوقف التحديثات.';
+}
+
+/* ─── التنبيهات ───────────────────────────────────────────────────────── */
+const EVENT_LABELS = {
+  low_stock: ['نفاد مخزون', 'tag-stock'],
+  large_return: ['مرتجع كبير', 'tag-return'],
+  large_discount: ['خصم كبير', 'tag-discount']
+};
+
+function eventItemHtml(ev) {
+  const label = EVENT_LABELS[ev.event_type] || ['تنبيه', ''];
+  const amount = ev.amount != null ? '<span class="price">' + escapeHtml(fmtMoney(ev.amount)) + '</span>' : '';
+  const meta = [
+    ev.invoice_no ? 'فاتورة ' + escapeHtml(ev.invoice_no) : '',
+    ev.employee_name ? escapeHtml(ev.employee_name) : '',
+    ev.created_at ? new Date(ev.created_at).toLocaleString('ar-DZ') : ''
+  ].filter(Boolean).join(' • ');
+  const markBtn = (currentRole === 'admin' && !ev.is_read)
+    ? '<button class="btn-small" data-mark-read="' + escapeHtml(ev.id) + '">تأشير كمقروء</button>'
+    : '';
+  return '<div class="list-item">'
+    + '<div class="row"><span class="title">' + escapeHtml(ev.title) + '</span>' + amount + '</div>'
+    + '<div class="sub"><span class="tag ' + label[1] + '">' + label[0] + '</span> '
+    + escapeHtml(ev.detail || '') + '</div>'
+    + (meta ? '<div class="sub">' + meta + '</div>' : '')
+    + markBtn
+    + '</div>';
+}
+
+async function loadAlerts() {
+  const { data, error } = await supabase
+    .from('phone_events')
+    .select('id, event_type, title, detail, amount, invoice_no, employee_name, is_read, created_at')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) {
+    $('alerts-list').innerHTML = '<p class="error">تعذّر تحميل التنبيهات: ' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+  const events = data || [];
+  $('alerts-empty').hidden = events.length > 0;
+  $('alerts-list').innerHTML = events.map(eventItemHtml).join('');
+  updateUnreadBadge(events.filter((e) => !e.is_read).length);
+}
+
+function updateUnreadBadge(count) {
+  for (const id of ['alerts-unread', 'nav-unread']) {
+    $(id).hidden = count <= 0;
+    $(id).textContent = String(count);
+  }
+}
+
+async function markRead(eventId) {
+  const { error } = await supabase
+    .from('phone_events')
+    .update({ is_read: true })
+    .eq('id', eventId);
+  if (error) { showToast('تعذّر التأشير: ' + error.message); return; }
+  loadAlerts();
+}
+
+/* ─── البحث عن منتج (الاسم أو الباركود — بلا تكلفة أبداً) ─────────────── */
+let searchTimer = null;
+
+function productItemHtml(p) {
+  const category = p.categories && p.categories.name ? escapeHtml(p.categories.name) : '';
+  const low = Number(p.quantity) <= Number(p.min_quantity);
+  return '<div class="list-item">'
+    + '<div class="row"><span class="title">' + escapeHtml(p.name) + '</span>'
+    + '<span class="price">' + escapeHtml(fmtMoney(p.sale_price)) + '</span></div>'
+    + '<div class="sub">'
+    + (p.barcode ? 'باركود: ' + escapeHtml(p.barcode) + ' • ' : '')
+    + 'الكمية: <span class="' + (low ? 'qty-low' : 'qty-ok') + '">' + escapeHtml(fmtNum(p.quantity)) + '</span> '
+    + escapeHtml(p.unit || 'قطعة')
+    + (category ? ' • ' + category : '')
+    + '</div></div>';
+}
+
+async function runSearch(query) {
+  const q = query.trim();
+  if (q.length < 2) {
+    $('search-results').innerHTML = '';
+    $('search-empty').hidden = true;
+    return;
+  }
+  const isBarcode = /^[0-9]{4,}$/.test(q);
+  let req = supabase
+    .from('products')
+    .select('pos_id, name, barcode, sale_price, quantity, min_quantity, unit, categories(name)')
+    .eq('is_active', true)
+    .order('name')
+    .limit(30);
+  req = isBarcode ? req.eq('barcode', q) : req.ilike('name', '%' + q + '%');
+  const { data, error } = await req;
+  if (error) {
+    $('search-results').innerHTML = '<p class="error">خطأ في البحث: ' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+  const rows = data || [];
+  $('search-empty').hidden = rows.length > 0;
+  $('search-results').innerHTML = rows.map(productItemHtml).join('');
+}
+
+/* ─── التحديثات اللحظية (Realtime) ────────────────────────────────────── */
+function subscribeRealtime() {
+  if (realtimeChannel) return;
+  realtimeChannel = supabase
+    .channel('phone-app')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'phone_events' }, (payload) => {
+      const ev = payload.new;
+      if (ev && ev.title) showToast('تنبيه جديد: ' + ev.title);
+      if (!$('tab-alerts').hidden) loadAlerts();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_sales' }, () => {
+      if (!$('tab-dashboard').hidden) loadDashboard();
+    })
+    .subscribe();
+}
+
+/* ─── الإقلاع ─────────────────────────────────────────────────────────── */
+function init() {
+  const loginBtn = $('login-form').querySelector('button');
+  const setPwBtn = $('set-password-form').querySelector('button');
+  try {
+    if (!CONFIGURED) {
+      $('setup-error').hidden = false;
+      showScreen('login');
+      return;
+    }
+    if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+      $('login-error').textContent = 'تعذّر تحميل مكتبة Supabase — تحقق من الاتصال بالإنترنت وأعد تحميل الصفحة.';
+      $('login-error').hidden = false;
+      showScreen('login');
+      return;
+    }
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('login-error');
+      errEl.hidden = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'جاري الدخول…';
+      try {
+        const user = await signIn($('login-email').value.trim(), $('login-password').value);
+        await enterApp(user);
+      } catch (err) {
+        errEl.textContent = 'تعذّر الدخول: ' + (err.message || 'تحقق من البريد وكلمة المرور.');
+        errEl.hidden = false;
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'دخول';
+      }
+    });
+
+    $('btn-signout').addEventListener('click', signOut);
+
+    $('btn-password').addEventListener('click', showSetPassword);
+
+    $('link-back-login').addEventListener('click', (e) => {
+      e.preventDefault();
+      showScreen('login');
+    });
+
+    $('set-password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setPwBtn.disabled = true;
+      setPwBtn.textContent = 'جاري التعيين…';
+      try {
+        await setPasswordAndEnter();
+      } finally {
+        setPwBtn.disabled = false;
+        setPwBtn.textContent = 'تعيين كلمة المرور والدخول';
+      }
+    });
+
+    $('link-forgot-password').addEventListener('click', (e) => {
+      e.preventDefault();
+      if ($('login-email').value.trim()) $('recover-email').value = $('login-email').value.trim();
+      $('recover-error').hidden = true;
+      $('recover-code-form').hidden = true;
+      $('recover-form').hidden = false;
+      showScreen('recover');
+    });
+
+    $('link-back-login-2').addEventListener('click', (e) => {
+      e.preventDefault();
+      showScreen('login');
+    });
+
+    $('link-have-code').addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = $('recover-email').value.trim();
+      if (!email) {
+        const errEl = $('recover-error');
+        errEl.textContent = 'أدخل بريدك الإلكتروني أولاً ثم اضغط الرابط.';
+        errEl.hidden = false;
+        return;
+      }
+      recoveryEmail = email;
+      $('recover-error').hidden = true;
+      $('recover-sent-note').textContent = 'أدخل الرمز المرسل إلى ' + email + ' مع كلمة المرور الجديدة.';
+      $('recover-form').hidden = true;
+      $('recover-code-form').hidden = false;
+    });
+
+    $('recover-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('recover-error');
+      errEl.hidden = true;
+      const sendBtn = $('recover-form').querySelector('button');
+      const email = $('recover-email').value.trim();
+      if (!email) return;
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'جاري الإرسال…';
+      try {
+        await sendRecoveryCode(email);
+        recoveryEmail = email;
+        $('recover-sent-note').textContent = 'أُرسل الرمز إلى ' + email + ' — أدخله أدناه مع كلمة المرور الجديدة.';
+        $('recover-form').hidden = true;
+        $('recover-code-form').hidden = false;
+      } catch (err) {
+        errEl.textContent = friendlyAuthError(err, 'تعذّر إرسال الرمز — حاول مجدداً.');
+        errEl.hidden = false;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'أرسل رمز الاستعادة';
+      }
+    });
+
+    $('recover-code-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const verifyBtn = $('recover-code-form').querySelector('button');
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'جاري التحقق…';
+      try {
+        await verifyCodeAndSetPassword();
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'تعيين كلمة المرور والدخول';
+      }
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => showTab(btn.dataset.tab));
+    });
+
+    $('search-input').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runSearch(e.target.value), 300);
+    });
+
+    $('alerts-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mark-read]');
+      if (btn) markRead(btn.dataset.markRead);
+    });
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session && session.user && !currentUser) {
+        if (_event === 'PASSWORD_RECOVERY' || NEEDS_PASSWORD) { currentUser = session.user; showSetPassword(); return; }
+        await enterApp(session.user);
+      } else if (!session && currentUser) {
+        currentUser = null;
+        showScreen('login');
+      }
+    });
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data && data.session && data.session.user) {
+        if (NEEDS_PASSWORD) { currentUser = data.session.user; showSetPassword(); return; }
+        await enterApp(data.session.user);
+      } else {
+        showScreen('login');
+      }
+    });
+
+    /* التطبيق جاهز — فعّل الأزرار الآن فقط، حتى لا يرسل المتصفح
+       النموذج إرسالاً عادياً قبل اكتمال التحميل فيمسح الحقول. */
+    loginBtn.disabled = false;
+    setPwBtn.disabled = false;
+    $('recover-form').querySelector('button').disabled = false;
+    $('recover-code-form').querySelector('button').disabled = false;
+  } catch (err) {
+    const errEl = $('login-error');
+    errEl.textContent = 'تعذّر تشغيل التطبيق: ' + (err.message || 'أعد تحميل الصفحة وحاول مجدداً.');
+    errEl.hidden = false;
+    showScreen('login');
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
